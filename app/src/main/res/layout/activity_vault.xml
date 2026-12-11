@@ -1,0 +1,37 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize" app:title="Vault" app:navigationIcon="@drawable/ic_back"
+        app:navigationContentDescription="Back" />
+    <LinearLayout android:id="@+id/lock" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center_horizontal" android:paddingHorizontal="32dp" android:paddingTop="48dp">
+        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_lock" android:importantForAccessibility="no"
+            app:tint="?attr/colorPrimary" />
+        <TextView android:id="@+id/lockTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" android:text="Enter your PIN" />
+        <TextView android:id="@+id/lockHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant" />
+        <EditText android:id="@+id/pin" android:layout_width="200dp" android:layout_height="56dp" android:layout_marginTop="24dp"
+            android:gravity="center" android:inputType="numberPassword" android:maxLength="8" android:textSize="24sp"
+            android:letterSpacing="0.3" android:imeOptions="actionDone" android:autofillHints="" android:hint="••••" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/unlock" android:layout_width="200dp" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="Unlock" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/useFingerprint" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Use fingerprint" android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/vaultInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="20dp" android:paddingBottom="8dp" android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/vaultEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="32dp"
+            android:gravity="center" android:visibility="gone"
+            android:text="Nothing hidden yet. In Files or Downloads, long-press a file and choose Move to vault." />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/vaultList" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/addFiles" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_margin="12dp" android:text="Add files" app:icon="@drawable/ic_lock" />
+        <LinearLayout android:id="@+id/selectBar" android:layout_width="match_parent" android:layout_height="72dp" android:gravity="center"
+            android:paddingHorizontal="8dp" android:background="@drawable/select_bar" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

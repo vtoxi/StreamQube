@@ -1,0 +1,4 @@
+# scripts need these line endings to run
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

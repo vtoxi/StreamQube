@@ -1,0 +1,5 @@
+<paths>
+    <external-path name="storage" path="." />
+    <root-path name="root" path="." />
+    <files-path name="private" path="." />
+</paths>

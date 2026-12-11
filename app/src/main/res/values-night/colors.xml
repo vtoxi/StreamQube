@@ -1,0 +1,10 @@
+<resources>
+    <color name="primary">#C4A8FF</color>
+    <color name="onPrimary">#2E0A66</color>
+    <color name="primaryContainer">#3F2579</color>
+    <color name="onPrimaryContainer">#EDE5FF</color>
+    <color name="surface">#111016</color>
+    <color name="card">#1B1922</color>
+    <color name="outline">#302C3B</color>
+    <bool name="light_bars">false</bool>
+</resources>

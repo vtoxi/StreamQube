@@ -1,0 +1,42 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize" app:title="Files" app:navigationIcon="@drawable/ic_back"
+        app:navigationContentDescription="Back" />
+    <EditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="40dp" android:textSize="14sp"
+        android:background="@drawable/search_pill" android:paddingHorizontal="16dp" android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="4dp" android:hint="Search in this folder and below" android:inputType="text"
+        android:imeOptions="actionSearch" android:autofillHints="" />
+    <HorizontalScrollView android:id="@+id/crumbScroll" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingHorizontal="8dp">
+        <LinearLayout android:id="@+id/crumbs" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:gravity="center_vertical" android:orientation="horizontal" />
+    </HorizontalScrollView>
+    <com.google.android.material.card.MaterialCardView android:id="@+id/accessCard" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_margin="12dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Allow access to all files"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="To browse every folder, hide files in the vault and find videos saved by other apps, StreamQube needs this Android permission. Nothing leaves your phone."
+                android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/allowAccess" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Allow" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <TextView android:id="@+id/filesEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="32dp"
+        android:gravity="center" android:text="This folder is empty" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/files" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="8dp" />
+    <LinearLayout android:id="@+id/pasteBar" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="8dp" android:background="?attr/colorSecondaryContainer" android:visibility="gone">
+        <TextView android:id="@+id/pasteText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="?attr/colorOnSecondaryContainer" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/pasteCancel" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/paste" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Paste here" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/selectBar" android:layout_width="match_parent" android:layout_height="72dp" android:gravity="center"
+        android:paddingHorizontal="8dp" android:background="@drawable/select_bar" android:visibility="gone" />
+</LinearLayout>

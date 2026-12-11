@@ -1,0 +1,3 @@
+- The download engine updates itself again, from GitHub; turn it off in Settings
+- Playlists, channels and profiles save each item as it finishes, and resume after a restart
+- New About section in Settings

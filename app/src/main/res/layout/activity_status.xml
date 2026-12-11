@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" app:title="WhatsApp statuses"
+        app:navigationIcon="@drawable/ic_back" app:navigationContentDescription="Back" />
+    <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp" android:gravity="center" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/pick" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+        android:text="Choose .Statuses folder" />
+    <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="match_parent" android:numColumns="3" android:horizontalSpacing="4dp"
+        android:verticalSpacing="4dp" android:padding="4dp" />
+</LinearLayout>

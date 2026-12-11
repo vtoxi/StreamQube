@@ -1,0 +1,7 @@
+<!-- A cube (the "Qube") with a play triangle (the "Stream"), inside the adaptive icon safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,25 L79,39.5 L54,54 L29,39.5 Z"/>
+    <path android:fillColor="#D9FFFFFF" android:pathData="M29,39.5 L54,54 L54,83 L29,68.5 Z"/>
+    <path android:fillColor="#A6FFFFFF" android:pathData="M79,39.5 L79,68.5 L54,83 L54,54 Z"/>
+    <path android:fillColor="#FF3B0F8C" android:strokeColor="#FF3B0F8C" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M47,43 L67,54 L47,65 Z"/>
+</vector>

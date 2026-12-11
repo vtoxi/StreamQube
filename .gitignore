@@ -1,0 +1,27 @@
+# build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# this computer only
+local.properties
+.idea/
+*.iml
+*.log
+
+# never publish: signing keys and saved sign-ins
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
+cookies.txt
+
+# local backups
+backup-*

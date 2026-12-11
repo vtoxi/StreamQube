@@ -1,0 +1,3 @@
+- Much smaller download: about a third less
+- New version without any Google code (no Chromecast)
+- Now also runs on emulators and Chromebooks

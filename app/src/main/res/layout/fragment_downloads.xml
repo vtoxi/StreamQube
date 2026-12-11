@@ -1,0 +1,88 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+        <TextView style="@style/Section" android:layout_marginTop="4dp" android:layout_marginBottom="8dp" android:text="Download a link" android:accessibilityHeading="true" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/linkLayout" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:hint="Paste a video, reel or story link" app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_paste" app:endIconContentDescription="Paste link">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/link" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textUri" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <include layout="@layout/quality" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/video" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+                        android:layout_marginEnd="8dp" android:text="Download" app:icon="@drawable/ic_download" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/audio" style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+                        android:text="Audio" app:icon="@drawable/ic_music" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView android:id="@+id/progressCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/queueTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="Queue" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorPrimary" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/cancel"
+                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="Cancel all" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/jobs" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView android:id="@+id/failedTitle" style="@style/Section" android:text="Failed, tap to retry" />
+        <com.google.android.material.card.MaterialCardView android:id="@+id/failedCard" android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <LinearLayout android:id="@+id/failed" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:text="Downloads"
+                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                android:textColor="?attr/colorPrimary" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/clear"
+                style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="Clear all" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/filters" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" app:singleLine="true" app:singleSelection="true" app:selectionRequired="true">
+            <com.google.android.material.chip.Chip android:id="@+id/filterAll" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="All" android:checked="true" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterVideo" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Videos" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterAudio" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Audio" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterPhotos" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Photos" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterReels" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Reels" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterStories" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Stories" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterPosts" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Posts" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterStatuses" style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Statuses" />
+        </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.App.Search" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="8dp" app:endIconMode="clear_text">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/downloadSearch"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:inputType="text"  android:hint="Search downloads" android:paddingVertical="0dp" android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <LinearLayout android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:orientation="vertical" android:padding="32dp" android:visibility="gone">
+            <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_download" android:alpha="0.6"
+                android:importantForAccessibility="no" />
+            <TextView android:id="@+id/emptyText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:gravity="center" android:textAppearance="?attr/textAppearanceBodyLarge" android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/recent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>

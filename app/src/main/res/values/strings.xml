@@ -1,0 +1,5 @@
+<resources>
+    <string name="source_url" translatable="false">https://github.com/vtoxi/StreamQube</string>
+    <string name="copy_link_description">Shows the StreamQube download button for a few seconds after you tap Copy link in a social app. It watches taps and pop-up messages in those apps only, cannot read the rest of the screen, and sends nothing anywhere.</string>
+    <string name="widget_description">Download the copied link with one tap</string>
+</resources>

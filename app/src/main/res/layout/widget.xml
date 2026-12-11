@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center"
+    android:background="@drawable/widget_background" android:padding="8dp">
+    <LinearLayout android:id="@+id/widgetDownload" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
+        android:orientation="horizontal" android:gravity="center" android:background="@drawable/widget_button">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_download_white" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:text="Download copied link" android:textColor="#FFFFFF" android:textSize="14sp" android:maxLines="1" />
+    </LinearLayout>
+    <ImageView android:id="@+id/widgetBrowse" android:layout_width="48dp" android:layout_height="match_parent" android:layout_marginStart="6dp"
+        android:src="@drawable/ic_web_white" android:scaleType="center" android:background="@drawable/widget_button" android:contentDescription="Browse sites" />
+    <ImageView android:id="@+id/widgetOpen" android:layout_width="48dp" android:layout_height="match_parent" android:layout_marginStart="6dp"
+        android:src="@drawable/ic_folder_white" android:scaleType="center" android:background="@drawable/widget_button" android:contentDescription="Open StreamQube" />
+</LinearLayout>

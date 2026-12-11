@@ -1,0 +1,14 @@
+<com.google.android.material.chip.ChipGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/quality" android:layout_width="match_parent"
+    android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
+    <com.google.android.material.chip.Chip android:id="@+id/qBest" style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Best" />
+    <com.google.android.material.chip.Chip android:id="@+id/q1440" style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1440p" />
+    <com.google.android.material.chip.Chip android:id="@+id/q1080" style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1080p" android:checked="true" />
+    <com.google.android.material.chip.Chip android:id="@+id/q720" style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="720p" />
+    <com.google.android.material.chip.Chip android:id="@+id/q360" style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="360p" />
+</com.google.android.material.chip.ChipGroup>

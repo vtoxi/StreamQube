@@ -1,0 +1,5 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/selected_tint" /></shape></item>
+    <item android:width="28dp" android:height="28dp" android:gravity="center"><shape android:shape="oval"><solid android:color="?attr/colorPrimary" /></shape></item>
+    <item android:width="18dp" android:height="18dp" android:gravity="center" android:drawable="@drawable/ic_check" />
+</layer-list>

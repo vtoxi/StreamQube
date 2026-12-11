@@ -1,0 +1,18 @@
+StreamQube saves, plays and organises your media in one app, with no ads, no account and no tracking.
+
+<b>Download</b>
+Paste a link, share it to StreamQube, or browse a site inside the app. Choose the quality or save only the sound. Works with the many sites yt-dlp supports, and keeps yt-dlp up to date from its GitHub releases (you can turn this off), which is why F-Droid shows the Non-Free Network Services anti-feature.
+
+<b>Watch</b>
+A player with gestures for volume, brightness and seeking, speed control, background play, picture-in-picture and subtitles.
+
+<b>Live TV and radio</b>
+Public channels and stations from around the world, or your own playlists, with a TV guide and recording.
+
+<b>Organise</b>
+A library and file manager with grid and list views, a PIN-locked vault for private files (hidden, not encrypted), storage clean-up, and Wi-Fi transfer to a computer.
+
+<b>Edit</b>
+Trim, compress, or turn a video into an MP3 or GIF.
+
+You are responsible for respecting copyright and the terms of the sites you use.
