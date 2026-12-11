@@ -1,0 +1,2 @@
+- Engine updates from GitHub are off until you allow them (Settings), as F-Droid requires
+- Profile download, free movies and TV, and per-item saving for playlists

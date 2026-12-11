@@ -249,7 +249,22 @@ class SettingsActivity : AppCompatActivity() {
         switchRow(tools, R.drawable.ic_refresh, "Resume downloads after restart", "Unfinished downloads continue when StreamQube or the phone starts again", "resume", true)
         switchRow(tools, R.drawable.ic_person, "Profile downloads: pause between requests", "Waits a little between posts, so sites are less likely to block a long run", "profileSleep", true)
         switchRow(tools, R.drawable.ic_stream, "Wi-Fi only", "Downloads wait while on mobile data", "wifiOnly", false)
-        if (ENGINE_UPDATES) switchRow(tools, R.drawable.ic_refresh, "Update the download engine automatically", "Fetches new yt-dlp releases from GitHub every few days, checked against their published checksums. Because of this, F-Droid marks the app with the Non-Free Network Services anti-feature.", "autoUpdate", true)
+        if (ENGINE_UPDATES) {
+            val view = row(tools, R.drawable.ic_refresh, "Update the download engine automatically",
+                "Fetches new yt-dlp releases from GitHub every few days, checked against their published checksums. Because of this, F-Droid marks the app with the Non-Free Network Services anti-feature.") {}
+            val toggle = view.findViewById<MaterialSwitch>(R.id.toggle)
+            toggle.visibility = View.VISIBLE
+            toggle.isChecked = Options.autoUpdate(this)
+            view.setOnClickListener {
+                if (toggle.isChecked) {
+                    toggle.isChecked = false
+                    Options.set(this, "autoUpdate", false)
+                } else consentToDownloads {
+                    toggle.isChecked = true
+                    Options.set(this, "autoUpdate", true)
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -425,6 +440,26 @@ class SettingsActivity : AppCompatActivity() {
         engine.findViewById<View>(R.id.action).isEnabled = newer && !installing
     }
 
+    private var consented = false
+
+    /** Downloading code from outside the app store is asked first, where the store requires it; saying no is as easy as yes. */
+    private fun consentToDownloads(then: () -> Unit) {
+        if (ENGINE_UPDATES_BY_DEFAULT || consented) return then()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Download engine updates from GitHub?")
+            .setMessage(
+                "StreamQube would fetch new versions of yt-dlp, the program that does the downloading, from yt-dlp's GitHub page and run them. " +
+                    "They are checked against yt-dlp's published checksums, but they are not reviewed by F-Droid or the store you installed StreamQube from. " +
+                    "Without updates, the built-in version is used, which changes only with app updates."
+            )
+            .setPositiveButton("Allow") { _, _ ->
+                consented = true
+                then()
+            }
+            .setNegativeButton("Don't allow", null)
+            .show()
+    }
+
     private fun chooseVersion() {
         if (releases.isEmpty()) {
             toast("Could not load versions. Checking again…")
@@ -440,7 +475,9 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun install(version: String) {
+    private fun install(version: String) = consentToDownloads { installNow(version) }
+
+    private fun installNow(version: String) {
         if (installing) return
         if (DownloadService.busy) return toast("Wait for the current downloads to finish")
         installing = true

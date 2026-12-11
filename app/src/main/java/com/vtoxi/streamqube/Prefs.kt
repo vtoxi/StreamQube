@@ -65,7 +65,7 @@ object Options {
     fun subtitles(context: Context): Boolean = prefs(context).getBoolean("subtitles", false)
     fun sponsorBlock(context: Context): Boolean = prefs(context).getBoolean("sponsorblock", false)
     fun wifiOnly(context: Context): Boolean = prefs(context).getBoolean("wifiOnly", false)
-    fun autoUpdate(context: Context): Boolean = prefs(context).getBoolean("autoUpdate", true)
+    fun autoUpdate(context: Context): Boolean = prefs(context).getBoolean("autoUpdate", ENGINE_UPDATES_BY_DEFAULT)
 
     fun set(context: Context, key: String, value: Any) {
         val editor = prefs(context).edit()

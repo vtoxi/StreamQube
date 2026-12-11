@@ -43,7 +43,7 @@ See [`fastlane/metadata/android/en-US/images`](fastlane/metadata/android/en-US/i
 | Everything above | yes | yes |
 | Chromecast | yes | no |
 | Google Play services | needed for Chromecast only | not included |
-| yt-dlp updates | by itself, from GitHub (can be turned off) | by itself, from GitHub (can be turned off) |
+| yt-dlp updates | on by default, from GitHub | off until you allow it in Settings |
 
 Both use the same app id, so they cannot be installed side by side. Each is built for `arm64-v8a` (nearly every phone), `armeabi-v7a` (older phones) and `x86_64` (emulators and Chromebooks).
 
