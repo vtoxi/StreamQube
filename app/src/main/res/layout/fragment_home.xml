@@ -25,6 +25,10 @@
             <com.google.android.material.chip.ChipGroup android:id="@+id/sites" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" app:singleLine="true" app:chipSpacingHorizontal="8dp" />
         </HorizontalScrollView>
+        <TextView style="@style/Section" android:text="Free to watch" android:accessibilityHeading="true" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+            <LinearLayout android:id="@+id/freeRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp" />
+        </HorizontalScrollView>
         <TextView android:id="@+id/welcome" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:padding="32dp" android:gravity="center"
             android:text="Star channels and stations, and they appear here with what you played recently." />

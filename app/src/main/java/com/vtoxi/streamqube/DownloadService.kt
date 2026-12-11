@@ -18,7 +18,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** One link in the download queue. Changed on the main thread only. */
-class Job(val id: Int, val url: String, val audio: Boolean, val quality: Int) {
+class Job(val id: Int, val url: String, val audio: Boolean, val quality: Int, val profile: ProfileOptions? = null) {
     var text = "Waiting in the queue…"
     var percent = -1
     var running = false
@@ -29,12 +29,20 @@ object Queue {
     private fun prefs(context: Context) = context.getSharedPreferences("queue", Context.MODE_PRIVATE)
     private fun key(url: String, audio: Boolean) = "${if (audio) "a" else "v"}|$url"
 
-    fun add(context: Context, url: String, audio: Boolean, quality: Int) = prefs(context).edit().putInt(key(url, audio), quality).apply()
+    fun add(context: Context, url: String, audio: Boolean, quality: Int, profile: ProfileOptions? = null) = prefs(context).edit().apply {
+        if (profile == null) putInt(key(url, audio), quality) else putString(key(url, audio), "$quality|${profile.encode()}")
+    }.apply()
     fun remove(context: Context, url: String, audio: Boolean) = prefs(context).edit().remove(key(url, audio)).apply()
 
-    /** Link, audio only, quality. */
-    fun all(context: Context): List<Triple<String, Boolean, Int>> = prefs(context).all.mapNotNull { (key, quality) ->
-        if (quality !is Int || key.length < 3 || key[1] != '|') null else Triple(key.substring(2), key[0] == 'a', quality)
+    class Pending(val url: String, val audio: Boolean, val quality: Int, val profile: ProfileOptions?)
+
+    fun all(context: Context): List<Pending> = prefs(context).all.mapNotNull { (key, value) ->
+        if (key.length < 3 || key[1] != '|') return@mapNotNull null
+        when (value) {
+            is Int -> Pending(key.substring(2), key[0] == 'a', value, null)
+            is String -> Pending(key.substring(2), key[0] == 'a', value.substringBefore('|').toIntOrNull() ?: 1080, ProfileOptions.decode(value.substringAfter('|')))
+            else -> null
+        }
     }
 
     /** The folder a link downloads into. It stays while the link is unfinished, so a restart continues the partial files. */
@@ -90,20 +98,20 @@ class DownloadService : Service() {
         if (url == null) {
             if (intent == null || intent.action == ACTION_RESUME) {
                 getSystemService(NotificationManager::class.java).cancel(2)
-                Queue.all(this).forEach { (link, audio, quality) -> enqueue(link, audio, quality) }
+                Queue.all(this).forEach { enqueue(it.url, it.audio, it.quality, it.profile) }
             }
             if (jobs.isEmpty()) stopSelf()
             return if (jobs.isEmpty()) START_NOT_STICKY else START_STICKY
         }
-        enqueue(url, intent.getBooleanExtra("audio", false), intent.getIntExtra("quality", 1080))
+        enqueue(url, intent.getBooleanExtra("audio", false), intent.getIntExtra("quality", 1080), ProfileOptions.decode(intent.getStringExtra("profile")))
         return START_STICKY
     }
 
-    private fun enqueue(url: String, audio: Boolean, quality: Int) {
+    private fun enqueue(url: String, audio: Boolean, quality: Int, profile: ProfileOptions? = null) {
         // the same link already waiting or running is not queued twice
         if (jobs.any { it.url == url && it.audio == audio }) return
-        Queue.add(this, url, audio, quality)
-        val job = Job(nextId++, url, audio, quality)
+        Queue.add(this, url, audio, quality, profile)
+        val job = Job(nextId++, url, audio, quality, profile)
         jobs += job
         changed()
         val pool = worker ?: Executors.newFixedThreadPool(Options.parallel(this)).also { worker = it }
@@ -240,11 +248,12 @@ class DownloadService : Service() {
             FFmpeg.getInstance().init(context)
         }
 
-        fun start(context: Context, url: String, audio: Boolean, quality: Int) {
-            Queue.add(context, url, audio, quality)
+        fun start(context: Context, url: String, audio: Boolean, quality: Int, profile: ProfileOptions? = null) {
+            Queue.add(context, url, audio, quality, profile)
             context.startForegroundService(
                 Intent(context, DownloadService::class.java)
                     .putExtra("url", url).putExtra("audio", audio).putExtra("quality", quality)
+                    .apply { profile?.let { putExtra("profile", it.encode()) } }
             )
         }
     }
@@ -275,6 +284,7 @@ fun errorText(message: String): String {
     if ("not a bot" in error) {
         return "YouTube is blocking this connection. If a VPN is on, turn it off or exclude StreamQube from it, then retry.\n$error"
     }
+    profileProblem(error)?.let { return "$it\n$error" }
     return if (needsSignIn(error)) "This post needs an account. Open StreamQube and sign in under Accounts.\n$error" else error
 }
 
@@ -300,6 +310,25 @@ fun runDownload(
     var list: String? = null
     var category = category(job.url, job.audio)
     val saved = mutableSetOf<String>()
+    // a whole profile goes into <Platform>/<profile>/Videos and Images
+    val profile = job.profile
+    val platform = platformOf(job.url)
+    var videos = 0
+    var images = 0
+    var stop: String? = null
+    fun profileName() = profile?.name?.takeIf { it.isNotBlank() } ?: list ?: profileSlug(job.url)
+    fun isImage(file: File) = file.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp", "gif", "heic")
+    /** What the user chose to keep from a profile. */
+    fun wanted(file: File) = profile == null || when (profile.kind) {
+        ProfileOptions.VIDEOS -> !isImage(file)
+        ProfileOptions.IMAGES -> isImage(file)
+        else -> true
+    }
+    fun save(file: File, fallback: String) {
+        val folder = if (profile != null) profileFolder(platform, profileName(), file.name) else fallback
+        file.inputStream().use { saveToDownloads(context, typedName(file.name, category), it, folder) }
+        if (isImage(file)) images++ else videos++
+    }
     val lock = Any()
 
     /** Saves each item yt-dlp has finished, right away, so a long list shows up as it goes. */
@@ -308,8 +337,7 @@ fun runDownload(
         for (path in finished.map { it.trim() }.filter { it.isNotEmpty() && it !in saved }) {
             val file = File(path)
             if (!file.isFile) continue
-            val folder = list?.let { "$category/${renamed("", it) ?: key}" } ?: category
-            file.inputStream().use { saveToDownloads(context, typedName(file.name, category), it, folder) }
+            if (wanted(file)) save(file, list?.let { "$category/${renamed("", it) ?: key}" } ?: category)
             saved += path
             // its subtitles and cover were embedded; what is left of them is not needed
             dir.listFiles()?.filter { it.isFile && it.nameWithoutExtension.startsWith(file.nameWithoutExtension) }?.forEach { it.delete() }
@@ -331,17 +359,23 @@ fun runDownload(
         }.apply { isDaemon = true; start() }
         try {
             YoutubeDL.getInstance().execute(buildRequest(context, job, dir), key) { progress, _, line ->
-                ITEM.find(line)?.let { item = "Video ${it.groupValues[1]} of ${it.groupValues[2]} · " }
+                ITEM.find(line)?.let { item = "${if (profile != null) "Post" else "Video"} ${it.groupValues[1]} of ${it.groupValues[2]} · " }
+                // a rate limit or a sign-in wall would fail every post that follows: stop, keeping what is saved
+                if (profile != null && stop == null && line.startsWith("ERROR") && profileProblem(line)?.let { "limiting" in it || "signed in" in it } == true) {
+                    stop = line
+                    runCatching { YoutubeDL.getInstance().destroyProcessById(key) }
+                }
                 LIST.find(line)?.let { list = it.groupValues[1].trim() }
                 val now = System.currentTimeMillis()
                 if (now - shown > 500 && !isCancelled()) {
                     shown = now
-                    update(item + line, progress.toInt())
+                    val counts = if (profile != null) "$videos videos, $images images saved · " else ""
+                    update(item + counts + line, progress.toInt())
                 }
             }
         } catch (e: Exception) {
             // for a LinkedIn link yt-dlp cannot read either, the direct attempt's error says more
-            failure = directError ?: e
+            failure = stop?.let { Exception(it) } ?: directError ?: e
         } finally {
             running.set(false)
             saver.interrupt()
@@ -354,7 +388,7 @@ fun runDownload(
         it.isFile && it.extension != "part" && it.extension != "ytdl" && it.name != FINISHED && it.name != ARCHIVE && ".temp." !in it.name
     }
     val covers = coverImages(all.map { it.name })
-    val files = all.filter { it.name !in covers && it.extension.lowercase() !in DOWNLOAD_SIDE_FILES }.sortedBy { it.name }
+    val files = all.filter { it.name !in covers && it.extension.lowercase() !in DOWNLOAD_SIDE_FILES && wanted(it) }.sortedBy { it.name }
     val count = saved.size + files.size
     // a failed step after the download (cover, subtitles) still leaves a usable file; Instagram also
     // reports each photo of a post as an error. In a list, the items that did download are kept.
@@ -368,10 +402,11 @@ fun runDownload(
         val id = job.url.substringBefore('?').trimEnd('/').substringAfterLast('/')
         "$category/${renamed("", "$title [$id]") ?: key}"
     }
-    files.forEach { file -> file.inputStream().use { saveToDownloads(context, typedName(file.name, category), it, folder) } }
+    files.forEach { file -> save(file, folder) }
     val partly = failure != null && saved.isNotEmpty() && !keepAfterError(job.url, failure!!.message.orEmpty())
     if (partly) Failures.add(context, Failure(job.url, job.audio, job.quality, "Saved $count; some items could not be downloaded. Retry fetches only those.\n" + errorText(failure!!.message.orEmpty())))
     else Failures.remove(context, job.url)
+    if (profile != null) return "$platform/${profileName()}" to "$videos videos, $images images${if (partly) "; some posts failed" else ""}"
     val summary = when {
         partly -> "$count saved, some failed"
         count == 1 -> typedName((files.firstOrNull() ?: File(saved.first())).name, category)
@@ -382,6 +417,11 @@ fun runDownload(
 
 private val DOWNLOAD_SIDE_FILES = setOf("vtt", "srt", "ass", "json", "description", "webp")
 
+/** A profile with "skip already downloaded" keeps one record per profile, so running it again only fetches new posts. */
+fun archiveFor(context: Context, job: Job, dir: File): File =
+    if (job.profile?.skipSaved == true) File(context.filesDir, "archives/${safeName(platformOf(job.url) + " " + profileSlug(job.url))}.txt").also { it.parentFile?.mkdirs() }
+    else File(dir, ARCHIVE)
+
 fun buildRequest(context: Context, job: Job, dir: File) = YoutubeDLRequest(job.url).apply {
     val playlist = Options.playlists(context)
     addOption("-o", "${dir.absolutePath}/%(playlist_index&{:02d} |)s%(title).60B [%(id)s].%(ext)s")
@@ -390,8 +430,8 @@ fun buildRequest(context: Context, job: Job, dir: File) = YoutubeDLRequest(job.u
     // the rest, and items already saved are skipped when the list continues after a restart
     addCommands(listOf("--print-to-file", "after_move:filepath", File(dir, FINISHED).absolutePath))
     addOption("--ignore-errors")
-    addOption("--download-archive", File(dir, ARCHIVE).absolutePath)
-    addOption(if (playlist) "--yes-playlist" else "--no-playlist")
+    addOption("--download-archive", archiveFor(context, job, dir).absolutePath)
+    addOption(if (playlist || job.profile != null) "--yes-playlist" else "--no-playlist")
     // YouTube needs a JavaScript runtime; the library ships QuickJS
     addOption("--js-runtimes", "quickjs:${context.applicationInfo.nativeLibraryDir}/libqjs.so")
     val cookies = File(context.filesDir, "cookies.txt")
@@ -421,10 +461,24 @@ fun buildRequest(context: Context, job: Job, dir: File) = YoutubeDLRequest(job.u
         }
         // Instagram photos have no video formats; their full image is the "thumbnail".
         // Instagram only: elsewhere this would turn a blocked video into a saved cover.
-        if ("instagram.com" in job.url) {
+        // photo posts on profiles: the picture is the post's "thumbnail"
+        if ("instagram.com" in job.url || job.profile != null && job.profile.kind != ProfileOptions.VIDEOS) {
             addOption("--ignore-no-formats-error")
             addOption("--write-thumbnail")
             addOption("--convert-thumbnails", "jpg")
+        }
+    }
+    job.profile?.let { profile ->
+        if (profile.limit > 0) addOption("--playlist-items", "1:${profile.limit}")
+        // gentle with the site, which otherwise tends to block long runs
+        if (Options.getBoolean(context, "profileSleep", true)) {
+            addOption("--sleep-requests", "1")
+            addOption("--sleep-interval", "1")
+            addOption("--max-sleep-interval", "3")
+        }
+        if (profile.kind == ProfileOptions.IMAGES) {
+            addOption("--skip-download")
+            addOption("--force-write-archive")
         }
     }
 }

@@ -30,6 +30,11 @@ class HomeFragment : Screen(R.layout.fragment_home) {
                 setOnClickListener { BrowserActivity.open(ctx, url) }
             })
         }
+        val free = findViewById<LinearLayout>(R.id.freeRow)
+        val unit = resources.displayMetrics.density
+        FREE_CATALOGS.forEach {
+            free.addView(catalogCard(ctx, it, compact = true), LinearLayout.LayoutParams((150 * unit).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = (8 * unit).toInt() })
+        }
         findViewById<View>(R.id.save).setOnClickListener {
             val url = firstUrl(input.text) ?: return@setOnClickListener toast("Paste a link first")
             startActivity(

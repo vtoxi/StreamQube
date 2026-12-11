@@ -156,8 +156,8 @@ class DownloadsFragment : SelectScreen(R.layout.fragment_downloads) {
             val item = jobViews.getOrPut(job.id) {
                 layoutInflater.inflate(R.layout.job, list, false).also { view ->
                     list.addView(view)
-                    view.findViewById<TextView>(R.id.jobTitle).text =
-                        (if (job.audio) "Audio · " else "${qualityLabel(job.quality)} · ") + job.url.substringAfter("://")
+                    view.findViewById<TextView>(R.id.jobTitle).text = job.profile?.let { "${platformOf(job.url)} · ${it.name.ifBlank { profileSlug(job.url) }}" }
+                        ?: ((if (job.audio) "Audio · " else "${qualityLabel(job.quality)} · ") + job.url.substringAfter("://"))
                     view.findViewById<View>(R.id.jobCancel).setOnClickListener { DownloadService.cancel(job.id) }
                 }
             }
@@ -241,6 +241,9 @@ class DownloadsFragment : SelectScreen(R.layout.fragment_downloads) {
         }
     }
 
+    /** The folders a single link saves into; any other first folder is a profile's site. */
+    private val CATEGORIES = setOf("Videos", "Audio", "Reels", "Stories", "Posts", "Statuses", "Photos", "Edited", "Restored", "Recordings")
+
     private data class Saved(val uri: Uri, val name: String, val size: Long, val added: Long, val mime: String, val path: String)
 
     /** The app can query its own MediaStore entries without any storage permission. */
@@ -285,8 +288,14 @@ class DownloadsFragment : SelectScreen(R.layout.fragment_downloads) {
         }
         // files of one multi-item download share a folder: Download/StreamQube/<category>/<group>/
         val clearedAt = getSharedPreferences("prism", android.content.Context.MODE_PRIVATE).getLong("clearedAt", 0)
+        // a profile's files sit in Download/StreamQube/<Platform>/<profile>/..., and show as one card
         val groups = savedFiles().filter { it.added > clearedAt }.groupBy {
-            if (it.path.trimEnd('/').split('/').size > 3) it.path else it.uri.toString()
+            val parts = it.path.trimEnd('/').split('/')
+            when {
+                parts.size >= 4 && parts[2] !in CATEGORIES -> parts.take(4).joinToString("/")
+                parts.size > 3 -> it.path
+                else -> it.uri.toString()
+            }
         }
         for ((key, files) in groups) {
             if (list.childCount >= 150) break
@@ -314,7 +323,8 @@ class DownloadsFragment : SelectScreen(R.layout.fragment_downloads) {
                 first.mime.startsWith("image") -> R.drawable.ic_image
                 else -> R.drawable.ic_download
             }
-            val title = if (files.size == 1) first.name else parts.last()
+            val isProfile = parts.size >= 4 && category !in CATEGORIES
+            val title = if (isProfile) "${parts[2]} · ${parts[3]}" else if (files.size == 1) first.name else parts.last()
             if (!title.contains(findViewById<EditText>(R.id.downloadSearch).text.toString().trim(), ignoreCase = true)) continue
             val details = listOfNotNull(
                 label,
@@ -323,7 +333,15 @@ class DownloadsFragment : SelectScreen(R.layout.fragment_downloads) {
                 DateUtils.getRelativeTimeSpanString(first.added * 1000)
             ).joinToString(" · ")
             val item = row(list, icon, title, details) {
-                if (selecting) toggle(key) else if (files.size == 1) open(first) else showItems(title, files)
+                when {
+                    selecting -> toggle(key)
+                    // a profile opens as a folder of pictures, where the file manager can reach it
+                    isProfile && Storage.hasAccess(ctx) -> startActivity(
+                        Intent(ctx, FilesActivity::class.java).putExtra("path", java.io.File(Storage.root, key).absolutePath)
+                    )
+                    files.size == 1 -> open(first)
+                    else -> showItems(title, files)
+                }
             }
             cards[key] = item
             cardFiles[key] = files

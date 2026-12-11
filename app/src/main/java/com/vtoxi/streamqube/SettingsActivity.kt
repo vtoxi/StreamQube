@@ -247,6 +247,7 @@ class SettingsActivity : AppCompatActivity() {
         switchRow(tools, R.drawable.ic_chat, "Subtitles", "Add English and phone-language subtitles to videos", "subtitles", false)
         switchRow(tools, R.drawable.ic_play, "Skip sponsors", "Cut sponsor segments out of YouTube videos (SponsorBlock)", "sponsorblock", false)
         switchRow(tools, R.drawable.ic_refresh, "Resume downloads after restart", "Unfinished downloads continue when StreamQube or the phone starts again", "resume", true)
+        switchRow(tools, R.drawable.ic_person, "Profile downloads: pause between requests", "Waits a little between posts, so sites are less likely to block a long run", "profileSleep", true)
         switchRow(tools, R.drawable.ic_stream, "Wi-Fi only", "Downloads wait while on mobile data", "wifiOnly", false)
         if (ENGINE_UPDATES) switchRow(tools, R.drawable.ic_refresh, "Update the download engine automatically", "Fetches new yt-dlp releases from GitHub every few days, checked against their published checksums. Because of this, F-Droid marks the app with the Non-Free Network Services anti-feature.", "autoUpdate", true)
     }

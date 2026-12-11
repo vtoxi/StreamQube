@@ -53,7 +53,7 @@ private val VIDEO_PAGE = listOf(
     Regex("""(x|twitter)\.com/.+/status/"""), Regex("""reddit\.com/r/.+/comments/"""),
     Regex("""vimeo\.com/\d+"""), Regex("""dailymotion\.com/video/"""), Regex("""pinterest\.[a-z.]+/pin/"""),
     Regex("""twitch\.tv/(videos/|.+/clip/)"""), Regex("""clips\.twitch\.tv/"""),
-    Regex("""linkedin\.com/(posts/|feed/update/|pulse/)"""), Regex("""lnkd\.in/."""), Regex("""soundcloud\.com/[^/]+/[^/?]+"""),
+    Regex("""linkedin\.com/(posts/|feed/update/|pulse/)"""), Regex("""archive\.org/details/(?!movies/?(\?|$))[^/?#]+"""), Regex("""lnkd\.in/."""), Regex("""soundcloud\.com/[^/]+/[^/?]+"""),
 )
 
 /** True for a page that is one video or post, which yt-dlp saves directly. */
@@ -298,7 +298,8 @@ class BrowserActivity : AppCompatActivity() {
     private fun showAddress(url: String) {
         if (!address.hasFocus()) address.setText(if (url.startsWith("data:") || url == "about:blank") "" else url)
         val page = isVideoPage(url)
-        download.visibility = if (page || found.isNotEmpty() || isLinkedIn(url)) View.VISIBLE else View.GONE
+        // films on commercial free-streaming sites are for watching there, not saving
+        download.visibility = if (!isWatchOnly(url) && (page || found.isNotEmpty() || isLinkedIn(url))) View.VISIBLE else View.GONE
         download.text = if (!page && found.isNotEmpty()) "Videos found (${found.size})" else "Download"
     }
 

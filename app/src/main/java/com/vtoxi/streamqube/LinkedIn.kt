@@ -90,7 +90,6 @@ private fun linkedInCookie(context: Context): String? {
         .joinToString("; ") { "${it[5]}=${it[6]}" }.ifEmpty { null }
 }
 
-private fun safeName(text: String) = text.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_").take(60).trim()
 
 /** Saves one LinkedIn media file into [dir]. */
 fun fetchLinkedInMedia(context: Context, address: String, dir: File, name: String) {

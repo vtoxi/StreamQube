@@ -14,6 +14,7 @@ class ToolsFragment : Screen(R.layout.fragment_tools) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         section("Find and save")
         row(R.drawable.ic_web, "Browse sites", "Open a site and save what you see", BrowserActivity::class.java)
+        row(R.drawable.ic_tv, "Free movies and TV", "Legal free films and shows to watch", FreeCatalogsActivity::class.java)
         row(R.drawable.ic_chat, "WhatsApp statuses", "Keep statuses before they disappear", StatusActivity::class.java)
         row(R.drawable.ic_person, "Following", "Save new videos from channels by themselves", FollowingActivity::class.java)
         section("Your files")

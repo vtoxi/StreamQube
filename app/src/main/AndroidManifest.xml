@@ -83,6 +83,7 @@
         <activity android:name=".FilesActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".VaultActivity" android:windowSoftInputMode="adjustResize" android:excludeFromRecents="false" />
         <activity android:name=".FindVideosActivity" />
+        <activity android:name=".FreeCatalogsActivity" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

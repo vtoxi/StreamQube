@@ -175,7 +175,7 @@ class LibraryFragment : SelectScreen(R.layout.fragment_library) {
         )
         adapter.rows = if (folders) {
             files.groupBy { it.folder }.toSortedMap().map { (path, inside) ->
-                Row(path.substringAfterLast('/').ifEmpty { "Phone storage" }, "${inside.size} files · $path", null, "folder:$path", inside) {
+                Row((if (path.startsWith("Download/StreamQube/")) path.removePrefix("Download/StreamQube/") else path.substringAfterLast('/')).ifEmpty { "Phone storage" }, "${inside.size} files · $path", null, "folder:$path", inside) {
                     folder = path
                     refresh()
                 }

@@ -225,4 +225,49 @@ class UtilTest {
         assertTrue(isLinkedInMedia("${img}800/0/1"))
         assertFalse(isLinkedIn("https://notlinkedin.com/x"))
     }
+
+    @Test fun findsProfiles() {
+        listOf(
+            "https://www.youtube.com/@name", "https://youtube.com/channel/UC123", "https://www.youtube.com/playlist?list=PL1",
+            "https://www.instagram.com/someone/", "https://www.tiktok.com/@someone", "https://x.com/someone", "https://twitter.com/someone/media",
+            "https://www.facebook.com/somepage/videos", "https://www.reddit.com/r/videos/", "https://www.reddit.com/user/someone",
+            "https://www.pinterest.com/someone/board/", "https://www.twitch.tv/someone/videos", "https://soundcloud.com/artist",
+            "https://vimeo.com/someone", "https://www.linkedin.com/company/acme/", "https://vk.com/video/@club",
+        ).forEach { assertTrue(it, isProfileUrl(it)) }
+        listOf(
+            "https://www.youtube.com/watch?v=abc", "https://youtu.be/abc", "https://www.instagram.com/p/abc/", "https://www.instagram.com/reel/abc/",
+            "https://www.tiktok.com/@someone/video/123", "https://x.com/someone/status/1", "https://www.facebook.com/watch?v=1",
+            "https://www.reddit.com/r/videos/comments/abc/title/", "https://www.pinterest.com/pin/123/", "https://www.twitch.tv/videos/123",
+            "https://vimeo.com/76979871", "https://soundcloud.com/artist/song/extra/more", "https://example.com/someone",
+        ).forEach { assertFalse(it, isProfileUrl(it)) }
+    }
+
+    @Test fun namesProfileFolders() {
+        assertEquals("Instagram", platformOf("https://www.instagram.com/someone/"))
+        assertEquals("X", platformOf("https://twitter.com/someone"))
+        assertEquals("YouTube", platformOf("https://m.youtube.com/@name"))
+        assertEquals("@name", profileSlug("https://www.youtube.com/@name/videos"))
+        assertEquals("r_videos", profileSlug("https://www.reddit.com/r/videos/"))
+        assertEquals("acme", profileSlug("https://www.linkedin.com/company/acme/"))
+        assertEquals("Instagram/some_one/Images", profileFolder("Instagram", "some/one", "post 1.jpg"))
+        assertEquals("TikTok/@a/Videos", profileFolder("TikTok", "@a", "clip.mp4"))
+        assertEquals("profile", safeName("..").ifEmpty { "profile" })
+        val options = ProfileOptions("Name | x", ProfileOptions.IMAGES, 25, false)
+        assertEquals(ProfileOptions("Name _ x", ProfileOptions.IMAGES, 25, false), ProfileOptions.decode(options.encode()))
+    }
+
+    @Test fun keepsWatchOnlySitesWatchOnly() {
+        assertTrue(isWatchOnly("https://tubitv.com/movies/123"))
+        assertTrue(isWatchOnly("https://www.pbs.org/video/abc/"))
+        assertFalse(isWatchOnly("https://archive.org/details/night_of_the_living_dead"))
+        assertFalse(isWatchOnly("https://www.youtube.com/watch?v=abc"))
+        assertTrue(isVideoPage("https://archive.org/details/night_of_the_living_dead"))
+        assertFalse(isVideoPage("https://archive.org/details/movies"))
+    }
+
+    @Test fun explainsProfileProblems() {
+        assertTrue(profileProblem("ERROR: HTTP Error 429: Too Many Requests")!!.contains("limiting"))
+        assertTrue(profileProblem("ERROR: Unsupported URL: https://x")!!.contains("not supported"))
+        assertNull(profileProblem("ERROR: something else"))
+    }
 }
