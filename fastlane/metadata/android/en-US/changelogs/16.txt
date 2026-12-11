@@ -1,0 +1,3 @@
+- New app id: com.vtoxi.streamqube. It installs beside test builds; move settings with Settings > Back up and Restore
+- Playlists, channels and profiles save each item as it finishes, and resume after a restart
+- New About section in Settings

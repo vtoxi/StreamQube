@@ -5,14 +5,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "app.prism"
+    namespace = "com.vtoxi.streamqube"
     compileSdk = 36
     defaultConfig {
-        applicationId = "app.prism.personal"
+        applicationId = "com.vtoxi.streamqube"
         minSdk = 29
         targetSdk = 35
-        versionCode = 15
-        versionName = "2.7"
+        versionCode = 16
+        versionName = "2.8"
     }
     // A real release key, when ../keystore.properties exists (storeFile, storePassword, keyAlias, keyPassword).
     // Without it the debug key is used, as before, so existing installs keep updating.

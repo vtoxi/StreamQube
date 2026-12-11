@@ -12,7 +12,25 @@ Save, watch and organise video, audio and photos on Android, in one app with no 
 - **Edit**: trim, compress, turn into MP3 or GIF, with FFmpeg.
 - **Extras**: follow channels, save WhatsApp statuses, transfer over Wi-Fi, clean up storage, back up settings.
 
-Needs Android 10 or newer.
+Needs Android 10 or newer. The app id is `com.vtoxi.streamqube`.
+
+## Install
+
+Download an APK from [Releases](https://github.com/vtoxi/StreamQube/releases):
+
+- `arm64-v8a` for almost every phone from recent years
+- `armeabi-v7a` for older 32-bit phones
+- `x86_64` for emulators and Chromebooks
+
+Every release is signed with the same key. Its certificate SHA-256 is:
+
+```
+d6d5da76e7151e224dda0e4f1ee6b869c3c63e47aaf419bf76b453cd96fe499e
+```
+
+### Moving from a test build (`app.prism.personal`)
+
+Early test builds used a different app id, so StreamQube 2.8 installs beside them, not over them. Your saved files in Download/StreamQube stay where they are; the new app lists your videos and music from there once you allow media access. To bring over favourites, playlists, history and settings, use Settings > Back up in the old app, then Settings > Restore in the new one. Sign in to accounts again. To keep vault files, restore them to their folders in the old app before uninstalling it.
 
 ## Screenshots
 
