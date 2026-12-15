@@ -59,7 +59,7 @@ private val VIDEO_PAGE = listOf(
 /** True for a page that is one video or post, which yt-dlp saves directly. */
 fun isVideoPage(url: String): Boolean = VIDEO_PAGE.any { it.containsMatchIn(url) }
 
-private val MEDIA_FILE = Regex("""(?i)\.(mp4|m3u8|webm|mov|m4v|mp3|m4a)(\?|$)""")
+private val MEDIA_FILE =Regex("""(?i)\.(mp4|m3u8|webm|mov|m4v|mp3|m4a)(\?|$)""")
 
 /** Common ad and tracking servers, blocked by the browser's ad blocker (and their subdomains). */
 private val AD_HOSTS = setOf(
@@ -152,9 +152,16 @@ class BrowserActivity : AppCompatActivity() {
         findViewById<FrameLayout>(R.id.webs).addView(view, FrameLayout.LayoutParams(-1, -1))
         tabs += view
         tabs.forEach { it.visibility = if (it === view) View.VISIBLE else View.GONE }
+        // WebView keeps cookies, session ones included, on disk: sign-ins last until "Sign out of all sites"
+        CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, true)
+        // lets Google Password Manager (or any autofill service) save and fill sign-ins
+        view.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         view.settings.apply {
             javaScriptEnabled = true
+            // "Sign in with ..." buttons open their login in a popup window
+            setSupportMultipleWindows(true)
+            javaScriptCanOpenWindowsAutomatically = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = true
             loadWithOverviewMode = true
@@ -176,6 +183,7 @@ class BrowserActivity : AppCompatActivity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                if (Uri.parse(url).host == "accounts.google.com") googleHint(url)
                 if (view !== web) return
                 found.clear()
                 showAddress(url)
@@ -213,10 +221,34 @@ class BrowserActivity : AppCompatActivity() {
                 loading.setProgressCompat(newProgress, true)
             }
 
+            override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
+                val tab = newTab()
+                switchTo(tab)
+                (resultMsg.obj as WebView.WebViewTransport).webView = tab
+                resultMsg.sendToTarget()
+                return true
+            }
+
+            override fun onCloseWindow(window: WebView) = closeTab(window)
+
             override fun onShowCustomView(view: View, callback: CustomViewCallback) = enterFullscreen(view, callback)
             override fun onHideCustomView() = exitFullscreen()
         }
         return view
+    }
+
+    private var googleHinted = false
+
+    /** Google refuses sign-in inside app browsers ("This browser or app may not be secure"). */
+    private fun googleHint(url: String) {
+        if (googleHinted) return
+        googleHinted = true
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Signing in with Google")
+            .setMessage("Google often blocks sign-in inside apps. If it says this browser may not be secure, open the page in Chrome, where your Google account and saved passwords already work. Sites with their own email and password sign-in work here, and saved passwords fill in automatically.")
+            .setPositiveButton("Open in Chrome") { _, _ -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web.url ?: url))) } }
+            .setNegativeButton("Try here", null)
+            .show()
     }
 
     private fun switchTo(tab: WebView) {
@@ -235,6 +267,7 @@ class BrowserActivity : AppCompatActivity() {
         findViewById<FrameLayout>(R.id.webs).removeView(tab)
         if (tab === web) switchTo(tabs[(index - 1).coerceAtLeast(0)])
         tab.destroy()
+        CookieManager.getInstance().flush()
     }
 
     private fun showTabs() {
@@ -285,8 +318,14 @@ class BrowserActivity : AppCompatActivity() {
         web.onResume()
     }
 
+    override fun onStop() {
+        super.onStop()
+        CookieManager.getInstance().flush()
+    }
+
     override fun onDestroy() {
         tabs.forEach { it.destroy() }
+        CookieManager.getInstance().flush()
         super.onDestroy()
     }
 
@@ -366,6 +405,7 @@ class BrowserActivity : AppCompatActivity() {
             val external = menu.add("Open in another browser")
             val desktop = menu.add("Desktop site").setCheckable(true)
                 .setChecked(web.settings.userAgentString?.contains("X11") == true)
+            val signOut = menu.add("Sign out of all sites")
             setOnMenuItemClickListener {
                 when (it) {
                     tabsItem -> showTabs()
@@ -393,6 +433,18 @@ class BrowserActivity : AppCompatActivity() {
                             .setPrimaryClip(android.content.ClipData.newPlainText("link", web.url))
                         Toast.makeText(this@BrowserActivity, "Link copied", Toast.LENGTH_SHORT).show()
                     }
+                    signOut -> MaterialAlertDialogBuilder(this@BrowserActivity)
+                        .setTitle("Sign out of all sites?")
+                        .setMessage("Clears every login, cookie and saved site data in this browser. Saved passwords in your autofill service stay.")
+                        .setPositiveButton("Sign out") { _, _ ->
+                            LoginActivity.signOut(this@BrowserActivity)
+                            android.webkit.WebStorage.getInstance().deleteAllData()
+                            CookieManager.getInstance().flush()
+                            web.reload()
+                            Toast.makeText(this@BrowserActivity, "Signed out of all sites", Toast.LENGTH_SHORT).show()
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
                     external -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web.url))) }
                     desktop -> {
                         web.settings.userAgentString = if (it.isChecked) null

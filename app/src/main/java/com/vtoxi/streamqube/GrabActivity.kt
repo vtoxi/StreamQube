@@ -84,7 +84,33 @@ class GrabActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (intent.action == Intent.ACTION_SEND) ask(firstUrl(intent.getStringExtra(Intent.EXTRA_TEXT)))
+        val files = when (intent.action) {
+            Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM).orEmpty()
+            else -> emptyList()
+        }
+        if (files.isNotEmpty()) saveShared(files)
+        else if (intent.action == Intent.ACTION_SEND) ask(firstUrl(intent.getStringExtra(Intent.EXTRA_TEXT)))
+    }
+
+    /** Videos and photos shared from WhatsApp, Gallery and others are kept like downloads. */
+    private fun saveShared(files: List<android.net.Uri>) {
+        asked = true
+        val app = applicationContext
+        kotlin.concurrent.thread {
+            val saved = files.count { uri ->
+                runCatching {
+                    val name = app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: uri.lastPathSegment ?: "shared"
+                    val folder = if (app.contentResolver.getType(uri)?.startsWith("image") == true) "Photos" else "Videos"
+                    app.contentResolver.openInputStream(uri)!!.use { saveToDownloads(app, name, it, folder) }
+                }.onFailure { android.util.Log.w("GrabActivity", "save shared $uri", it) }.isSuccess
+            }
+            runOnUiThread {
+                Toast.makeText(app, if (saved > 0) "Saved $saved to Download/StreamQube" else "Could not save that file", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

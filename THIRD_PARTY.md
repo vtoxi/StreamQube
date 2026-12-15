@@ -39,4 +39,4 @@ JUnit 4 (EPL-1.0).
 
 ## Services the app talks to
 
-Channel lists from [iptv-org](https://github.com/iptv-org/iptv), stations from [radio-browser.info](https://www.radio-browser.info), and, when turned on, segments from [SponsorBlock](https://sponsor.ajay.app). Each has its own terms.
+Channel lists from [iptv-org](https://github.com/iptv-org/iptv), stations from [radio-browser.info](https://www.radio-browser.info), and, when turned on, segments from [SponsorBlock](https://sponsor.ajay.app). Each has its own terms. Subtitle search uses [OpenSubtitles.org](https://www.opensubtitles.org) when you search for subtitles in the player.

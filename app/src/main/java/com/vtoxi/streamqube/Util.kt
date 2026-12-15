@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
+import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
@@ -25,7 +26,7 @@ fun netscapeCookies(domain: String, header: String): String =
     }.joinToString("")
 
 /** Copies a stream into a folder under the public Download/StreamQube. */
-fun saveToDownloads(context: Context, name: String, input: InputStream, folder: String) {
+fun saveToDownloads(context: Context, name: String, input: InputStream, folder: String): Uri {
     val resolver = context.contentResolver
     val values = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -38,6 +39,7 @@ fun saveToDownloads(context: Context, name: String, input: InputStream, folder: 
     try {
         resolver.openOutputStream(uri)!!.use { input.copyTo(it) }
         resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+        return uri
     } catch (e: Exception) {
         resolver.delete(uri, null, null)
         throw e

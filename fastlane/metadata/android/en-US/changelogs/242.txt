@@ -1,0 +1,4 @@
+WhatsApp status saver: fixed blank video tiles, added WhatsApp Business, preview and save all, optional hourly auto-save.
+Share videos and photos into StreamQube to save them.
+Browser: sign-ins stay until you sign out, autofill, sign-in popups, Open in Chrome for Google accounts.
+Player: search and download subtitles from OpenSubtitles.org.

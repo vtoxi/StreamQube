@@ -282,7 +282,8 @@ class PlayerActivity : AppCompatActivity() {
         if (queue.isNotEmpty()) {
             val start = if (external != null) 0 else PlayQueue.start.coerceIn(queue.indices)
             controller.setMediaItems(
-                queue.map { mediaItem(it.first, it.second, audio = PlayQueue.audio[it.first.toString()]) }, start, Resume.get(this, queue[start].first.toString())
+                // the newest subtitle downloaded for a video loads with it
+                queue.map { mediaItem(it.first, it.second, Subtitles.forVideo(this, it.first).firstOrNull(), PlayQueue.audio[it.first.toString()]) }, start, Resume.get(this, queue[start].first.toString())
             )
             controller.prepare()
             controller.play()
@@ -532,6 +533,8 @@ class PlayerActivity : AppCompatActivity() {
         PopupMenu(this, anchor).apply {
             val speed = menu.add("Playback speed")
             val subtitle = menu.add("Open subtitle file")
+            val findSubtitle = menu.add("Find subtitles online")
+            val savedSubtitles = menu.add("Subtitles for this video")
             val repeat = menu.add(
                 when {
                     repeatFrom == C.TIME_UNSET -> "A-B repeat: set start"
@@ -552,6 +555,8 @@ class PlayerActivity : AppCompatActivity() {
                 when (it) {
                     speed -> chooseSpeed()
                     subtitle -> pickSubtitle.launch(arrayOf("*/*"))
+                    findSubtitle -> findSubtitles()
+                    savedSubtitles -> showSubtitles()
                     repeat -> markRepeat()
                     timer -> chooseSleep()
                     equalizer -> openEqualizer()
@@ -631,7 +636,95 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun addSubtitle(uri: Uri) {
+    private var replacing: Uri? = null
+
+    private fun currentVideo(): Uri? = player?.currentMediaItem?.let { it.requestMetadata.mediaUri ?: Uri.parse(it.mediaId) }
+
+    /** Searches OpenSubtitles by the video's name and language; the chosen file is kept beside the video and shown. */
+    private fun findSubtitles() {
+        val video = currentVideo() ?: return
+        val unit = resources.displayMetrics.density
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((20 * unit).toInt(), (8 * unit).toInt(), (20 * unit).toInt(), 0)
+        }
+        val words = android.widget.EditText(this).apply {
+            setText(Subtitles.query(player?.currentMediaItem?.mediaMetadata?.title?.toString() ?: Subtitles.name(this@PlayerActivity, video)))
+            hint = "Movie or show name"
+            isSingleLine = true
+        }
+        val languages = Subtitles.LANGUAGES.keys.toList()
+        val language = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@PlayerActivity, android.R.layout.simple_spinner_dropdown_item, languages)
+            setSelection(languages.indexOf(getSharedPreferences("prism", MODE_PRIVATE).getString("subtitleLanguage", "English")).coerceAtLeast(0))
+        }
+        box.addView(words)
+        box.addView(language)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Find subtitles")
+            .setView(box)
+            .setPositiveButton("Search") { _, _ ->
+                val chosen = languages[language.selectedItemPosition]
+                getSharedPreferences("prism", MODE_PRIVATE).edit().putString("subtitleLanguage", chosen).apply()
+                show("Searching…")
+                kotlin.concurrent.thread {
+                    val found = runCatching { Subtitles.search(words.text.toString(), Subtitles.LANGUAGES.getValue(chosen)) }
+                    runOnUiThread {
+                        val results = found.getOrNull()
+                        when {
+                            results == null -> show("Search failed: ${found.exceptionOrNull()?.message}")
+                            results.isEmpty() -> show("No $chosen subtitles found. Try a shorter name.")
+                            else -> searchPick(this, "Pick a subtitle", results.map { it.label }) { i -> downloadSubtitle(video, results[i]) }
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun downloadSubtitle(video: Uri, result: Subtitles.Result) {
+        show("Downloading subtitle…")
+        kotlin.concurrent.thread {
+            val saved = runCatching { Subtitles.download(this, video, result) }
+            runOnUiThread {
+                saved.onSuccess {
+                    replacing?.takeIf { old -> old != it }?.let { old -> Subtitles.delete(this, video, old) }
+                    replacing = null
+                    addSubtitle(it)
+                }.onFailure { show("Could not download: ${it.message}") }
+            }
+        }
+    }
+
+    /** The subtitles kept for this video: use one, delete it, or replace it with another download. */
+    private fun showSubtitles() {
+        val video = currentVideo() ?: return
+        val list = Subtitles.forVideo(this, video)
+        if (list.isEmpty()) return show("No subtitles saved for this video")
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Subtitles for this video")
+            .setItems(list.map { Subtitles.name(this, it) }.toTypedArray()) { _, i ->
+                val subtitle = list[i]
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(Subtitles.name(this, subtitle))
+                    .setPositiveButton("Use") { _, _ -> addSubtitle(subtitle) }
+                    .setNeutralButton("Replace") { _, _ ->
+                        // removed only once the new one has downloaded
+                        replacing = subtitle
+                        findSubtitles()
+                    }
+                    .setNegativeButton("Delete") { _, _ ->
+                        Subtitles.delete(this, video, subtitle)
+                        addSubtitle(Subtitles.forVideo(this, video).firstOrNull())
+                    }
+                    .show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun addSubtitle(uri: Uri?) {
         // the picker returns after onStop released the controller, so wait for the new one
         val future = controllerFuture ?: return
         future.addListener({
@@ -646,7 +739,7 @@ class PlayerActivity : AppCompatActivity() {
                 )
             )
             p.seekTo(position)
-            show("Subtitles added")
+            show(if (uri == null) "Subtitles removed" else "Subtitles added")
         }, ContextCompat.getMainExecutor(this))
     }
 

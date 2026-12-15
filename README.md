@@ -76,7 +76,7 @@ keyPassword=
 - **Display over other apps** and **accessibility** are for the optional floating download button. Both are off until you turn them on.
 - **Install packages** is for opening an APK from the file manager.
 
-The app has no server of its own. It contacts the sites you use, the public channel lists, and GitHub to update yt-dlp (Settings > Update the download engine automatically). Because it fetches yt-dlp from GitHub, F-Droid labels the app with the Non-Free Network Services anti-feature.
+The app has no server of its own. It contacts the sites you use, the public channel lists, OpenSubtitles.org when you search for subtitles, and GitHub to update yt-dlp (Settings > Update the download engine automatically). Because it fetches yt-dlp from GitHub, F-Droid labels the app with the Non-Free Network Services anti-feature.
 
 ## Your responsibility
 
