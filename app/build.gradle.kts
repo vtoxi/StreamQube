@@ -11,8 +11,8 @@ android {
         applicationId = "com.vtoxi.streamqube"
         minSdk = 29
         targetSdk = 35
-        versionCode = 24
-        versionName = "2.12"
+        versionCode = 25
+        versionName = "2.13"
     }
     // A real release key, when ../keystore.properties exists (storeFile, storePassword, keyAlias, keyPassword).
     // Without it the debug key is used, as before, so existing installs keep updating.

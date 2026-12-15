@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         // downloads that were stopped with the app continue now that it is open
         if (DownloadService.jobs.isEmpty()) Queue.resume(this)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        if (savedInstanceState == null) KeepAndroidOpen.maybeShow(this)
     }
 
     /** Each tab is kept when another is opened, so its search, filters and place in the list survive. */

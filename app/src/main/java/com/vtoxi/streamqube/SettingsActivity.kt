@@ -149,6 +149,9 @@ class SettingsActivity : AppCompatActivity() {
         line(R.drawable.ic_web, "Source code", { getString(R.string.source_url) }) {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.source_url)))) }
         }
+        row(rows, R.drawable.ic_web, "Keep Android open", "Why sideloading matters and how to speak up") {
+            KeepAndroidOpen.show(this, fromSettings = true)
+        }
         val power = getSystemService(android.os.PowerManager::class.java)
         row(rows, R.drawable.ic_download, "Background downloads",
             if (power.isIgnoringBatteryOptimizations(packageName)) "Battery saving leaves StreamQube alone"

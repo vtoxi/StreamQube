@@ -1,0 +1,1 @@
+New "Keep Android open" notice: why Google's planned developer registration could block apps like StreamQube, and how to speak up. Shown once you have opened the app twice; "Not now" or "Don't show this again" hide it, and Settings > About can reopen it. Nothing is sent from the app.
